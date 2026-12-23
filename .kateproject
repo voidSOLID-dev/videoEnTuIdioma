@@ -1,0 +1,1 @@
+{"name": "videoEnTuIdioma", "files": [{"directory": ".", "recursive": true}], "build": {"directory": ".", "targets": [{"name": "compilar", "build_cmd": "cmake -S . -B build && cmake --build build", "run_cmd": "./build/videoEnTuIdioma"}], "default_target": "compilar"}}

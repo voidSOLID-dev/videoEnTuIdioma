@@ -1,0 +1,161 @@
+videoEnTuIdioma - Pasos para compilarlo por primera vez
+=========================================================
+
+Sistema supuesto: Arch Linux con LXQt, como la Dell de Roberto.
+Todo se hace como usuario normal, nunca como root, salvo donde dice sudo.
+
+
+1. Descomprimir el proyecto
+---------------------------
+El proyecto llega como video-en-tu-idioma.tar.gz. En terminal:
+
+    cd ~/Descargas
+    tar -xzf video-en-tu-idioma.tar.gz
+    cd video-en-tu-idioma
+
+Si llega como .zip y el archivador de LXQt dice que no puede abrirlo,
+falta unzip en el sistema. Se instala una sola vez:
+
+    sudo pacman -S unzip
+
+
+2. Actualizar el sistema antes de instalar
+------------------------------------------
+En Arch no se deben instalar paquetes nuevos sin actualizar todo el
+sistema, porque las actualizaciones parciales rompen dependencias:
+
+    sudo pacman -Syu
+
+
+3. Instalar dependencias
+------------------------
+Desde la carpeta del proyecto:
+
+    bash instalar-dependencias-arch.sh
+
+El script instala con pacman:
+  - base-devel y cmake: compilador y sistema de construccion.
+  - qt6-base: la interfaz grafica.
+  - yt-dlp: descarga el video.
+  - ffmpeg: extrae el audio, mezcla y une el resultado.
+  - whisper-cpp: transcribe; el paquete oficial de Arch se llama con
+    guion, whisper-cpp, y trae el comando whisper-cli. No hace falta
+    AUR: la variante whisper.cpp de AUR arrastra OpenVINO, innecesario.
+  - translate-shell: traduce con el comando trans, en linea y ligero.
+    Se evito Argos Translate porque arrastra PyTorch, varios GB, y
+    choco con el limite del /tmp en RAM de la Dell.
+  - unzip: para abrir ZIP en el archivador de LXQt.
+  - python-pipx y curl: para instalar edge-tts y descargar el modelo.
+
+Y con pipx instala edge-tts, que sintetiza las voces Jorge y Dalia.
+pipx lo deja en ~/.local/bin y corre pipx ensurepath para agregarlo
+al PATH. Ese cambio aplica en terminales nuevas: cierra y abre la
+terminal despues del script. Ademas, la aplicacion agrega
+~/.local/bin a su propio PATH al arrancar, para funcionar tambien
+cuando se lanza desde Kate o desde el menu.
+
+
+4. Comprobar que todo quedo instalado
+-------------------------------------
+En una terminal nueva:
+
+    yt-dlp --version
+    ffmpeg -version
+    whisper-cli --help
+    edge-tts --version
+    trans -b en:es "hello"
+
+Las cinco deben responder. La ultima debe imprimir "hola".
+
+
+5. Configurar el entorno: Kate (opcional, recomendado)
+------------------------------------------------------
+Kate no viene en LXQt; se instala con:
+
+    sudo pacman -Syu kate
+
+Si pacman pregunta por el proveedor de qt6-multimedia, elige la
+opcion 1, qt6-multimedia-ffmpeg, que es la predeterminada y la
+correcta para este flujo de video.
+
+En Kate, menu Configuracion > Configurar Kate > Complementos, marca:
+  - Compilar y ejecutar: da el panel de compilacion.
+  - Terminacion de CMake: ayuda al editar CMakeLists.txt.
+  - Cliente LSP y Complemento de proyectos: ya vienen marcados.
+
+El proyecto trae un archivo .kateproject en su raiz con el objetivo
+"compilar" ya declarado:
+  - Orden de compilacion: cmake -S . -B build && cmake --build build
+  - Ejecutar orden:       ./build/videoEnTuIdioma
+
+Esa configuracion vive en el proyecto, no en la sesion de Kate, asi
+que viaja con la carpeta y no se pierde al cerrar Kate. Para que
+Kate la lea, abre la carpeta completa del proyecto, no archivos
+sueltos:
+
+    kate ./
+
+
+6. Compilar por primera vez
+---------------------------
+En terminal, desde la carpeta del proyecto:
+
+    cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
+    cmake --build build -j
+
+O desde Kate, con el objetivo "compilar" del panel de Compilacion.
+La primera orden configura (crea la carpeta build) y la segunda
+compila. En compilaciones siguientes basta la segunda, pero la
+orden guardada en .kateproject hace ambas y siempre es segura.
+
+
+7. Ejecutar y primera prueba
+----------------------------
+    ./build/videoEnTuIdioma
+
+O el boton de ejecutar del objetivo en Kate.
+
+Primera prueba recomendada: un video corto, de uno o dos minutos,
+con el perfil "Bajo - Dell". La primera vez la aplicacion descarga
+el modelo Whisper base, unos 140 MB, a:
+
+    ~/.local/share/video-en-tu-idioma/models/
+
+Despues avanza por etapas, visibles en el registro: descarga del
+video, extraccion del audio WAV, transcripcion, traduccion en vivo
+segmento por segmento, sintesis de voz, mezcla en los tiempos
+originales y union final. Cada trabajo vive en su propia carpeta, dentro de "trabajos" en la
+carpeta de salida, con su estado guardado en estado.json. El
+resultado queda como video_doblado.mkv dentro de la carpeta de su
+trabajo. Si cancelas o cierras la aplicacion a mitad, el boton
+"Retomar trabajo..." lista los trabajos con su etapa y continua
+donde quedo, sin repetir descarga, transcripcion ni segmentos ya
+traducidos o sintetizados.
+
+El perfil "Alto - Workstation" descarga el modelo large-v3, varios
+GB, y en la Dell seria lentisimo; es para la workstation.
+
+
+8. Si algo falla
+----------------
+- "No se encontro 'edge-tts' en el PATH": abre una terminal nueva y
+  lanza desde ahi; si persiste, revisa que ~/.local/bin/edge-tts
+  exista y que pipx ensurepath haya corrido.
+- El archivador no abre ZIP: falta unzip, paso 1.
+- yay propone whisper.cpp con OpenVINO: no es ese; el oficial es
+  whisper-cpp con guion, paso 3.
+- "Cuota de disco excedida" instalando paquetes de Python grandes:
+  en esta Dell el /tmp vive en RAM y es pequeno; por eso el proyecto
+  evita dependencias Python pesadas.
+- El panel de Compilacion de Kate aparece vacio: el proyecto no esta
+  abierto; abre la carpeta completa para que lea el .kateproject.
+
+
+Velocidad y legibilidad:
+El audio doblado se acelera por un factor uniforme calculado con el
+percentil 90 de lo que cada frase necesitaria para caber en su tiempo,
+entre 1.00 y 1.33. Reproduce el video al porcentaje inverso que la
+aplicacion indica (100 / factor, nunca menos de 75%) y la voz se
+escucha a su velocidad natural, sin encimes y sin recodificar el video.
+El archivo final queda en la raiz de la carpeta de salida, con el
+titulo del video traducido al espanol.

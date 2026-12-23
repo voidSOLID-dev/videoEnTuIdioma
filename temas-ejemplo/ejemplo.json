@@ -1,0 +1,14 @@
+{
+  "nombre": "Mi plantilla",
+  "fondo": "#101826",
+  "superficie": "#1B2740",
+  "superficieSuave": "#243352",
+  "texto": "#F2F5FA",
+  "textoSuave": "#A9B8D0",
+  "acento": "#FFB454",
+  "sobreAcento": "#1A1206",
+  "exito": "#4ADE80",
+  "aviso": "#FACC15",
+  "error": "#F87171",
+  "borde": "#33477A"
+}
