@@ -13,10 +13,10 @@
 > hacen los doblajes largos lentos.
 >
 > Documentacion en `docs/`:
-> - [Requisitos, dificultades y decisiones](docs/requisitos-dificultades-decisiones.pdf)
-> - [Poster del flujo de decisiones](docs/poster-flujo-tecnico.pdf)
->   (tambien en [PostScript](docs/poster-flujo-tecnico.ps))
-> - [Explicacion tecnica por indice](docs/texto-indices-a5.pdf)
+> - [Requisitos, dificultades y decisiones](docs/requisitos-dificultades-decisiones.md)
+> - [Flujo de decisiones](docs/flujo-de-decisiones.md)
+>   (poster de una sola hoja en [PostScript](docs/poster-flujo-tecnico.ps))
+> - [Explicacion tecnica por indice](docs/texto-indices.md)
 
 Aplicacion Qt 6 en C++ para descargar un video de YouTube, transcribirlo con
 Whisper, traducirlo al espanol, sintetizar la voz mexicana elegida y mezclar
